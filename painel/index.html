@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Dr. Turbay Rodrigues · Painel de tráfego pago</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600&family=Lato:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fff;--panel:#f5f9f6;--fg:#1f2a24;--mut:#5e6b63;--line:#d5e3d9;--accent:#0b3a22;--on:#fff;--ok:#1a7a3c;--bad:#b3261e;--c1:#1e6030;--c2:#6fa8c9;--grid:#e0eae3;--serif:Cinzel,Georgia,serif;--sans:Lato,'Helvetica Neue',Arial,sans-serif;color-scheme:light}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 var(--sans)}
+main{max-width:1080px;margin:0 auto;padding:28px 16px 48px;display:grid;grid-template-columns:minmax(0,1fr);gap:22px}
+h1{font:400 30px/1.2 var(--serif);margin:0}h2{font-size:17px;font-weight:600;margin:0}p{margin:0}
+.mut{color:var(--mut)}.cap{font-size:12.5px;color:var(--mut)}
+.lead{font-size:17px;max-width:62ch}
+.aviso{border:1px solid var(--accent);border-radius:8px;padding:10px 14px}
+.bar{display:flex;flex-wrap:wrap;gap:12px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+button{font:inherit;cursor:pointer}
+.seg button{background:none;border:0;color:var(--mut);padding:10px 14px;min-height:44px}
+.seg button[aria-pressed=true],.ir{background:var(--accent);color:var(--on)}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--fg);outline-offset:-3px}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:16px;display:grid;grid-template-columns:minmax(0,1fr);gap:8px;align-content:start}
+.num{font:400 30px/1.15 var(--sans);font-variant-numeric:tabular-nums;white-space:nowrap}
+.ok{color:var(--ok)}.bad{color:var(--bad)}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.full{grid-column:1/-1}
+.ch{position:relative;min-height:220px}.ch svg{display:block;width:100%;touch-action:pan-y}.ch text{font:12px var(--sans);fill:var(--mut)}
+.tip{position:absolute;top:0;pointer-events:none;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:12.5px;white-space:nowrap}
+.leg{display:flex;gap:16px;font-size:12.5px;color:var(--mut)}.leg i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%}
+th,td{text-align:right;padding:10px 12px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums;white-space:nowrap}
+th{font-size:12.5px;font-weight:500;color:var(--mut)}th:first-child,td:first-child{text-align:left;padding-left:0;white-space:normal;min-width:130px}
+summary{cursor:pointer;padding:8px 0}dl{margin:8px 0 0;display:grid;gap:8px;max-width:70ch}dt{font-weight:600}dd{margin:0;color:var(--mut)}
+#entrada{max-width:420px}
+#entrada input{font:inherit;font-size:16px;width:100%;padding:12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg)}
+.ir{border:0;border-radius:8px;padding:12px 16px;min-height:44px}
+.link{background:none;border:0;color:var(--mut);text-decoration:underline;padding:8px 0}
+footer{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+@media(max-width:720px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.two{grid-template-columns:minmax(0,1fr)}.num{font-size:23px}.card{padding:12px}h1{font-size:26px}}
+</style>
+</head>
+<body>
+<main>
+<header><h1>Dr. Turbay Rodrigues</h1><p class="mut">Tráfego pago · Meta Ads (Facebook e Instagram)<span id="ate"></span></p></header>
+<p id="estado" role="status">Carregando os dados…</p>
+<form class="card" id="entrada" hidden><label for="codigo">Código de acesso</label><input id="codigo" autocomplete="off" autocapitalize="none" spellcheck="false" required><button class="ir">Abrir painel</button></form>
+<noscript>Este painel precisa de JavaScript ativado.</noscript>
+<div id="painel" hidden style="display:grid;grid-template-columns:minmax(0,1fr);gap:22px">
+<p class="aviso" id="aviso" hidden></p>
+<div class="bar"><div class="seg" role="group" aria-label="Período"><button data-dias="7" aria-pressed="false">7 dias</button><button data-dias="15" aria-pressed="false">15 dias</button><button data-dias="30" aria-pressed="true">30 dias</button></div></div>
+<p class="lead" id="lead"></p>
+<section class="kpis" id="kpis" aria-label="Indicadores"></section>
+<div class="leg" id="leg"></div>
+<div class="two"><section class="card"><h2>Contatos por dia</h2><div class="ch" id="g-contatos"></div></section><section class="card"><h2>Visualizações por dia</h2><div class="ch" id="g-impressoes"></div></section><section class="card full"><h2>Investimento por dia</h2><div class="ch" id="g-investimento"></div></section></div>
+
+<section class="card"><h2>Campanhas</h2><p class="cap">Ordenadas pelo número de contatos.</p><div class="scroll"><table id="t-camp"></table></div></section>
+<details><summary>O que significa cada métrica</summary><dl>
+<div><dt>Contatos</dt><dd>Conversas iniciadas a partir de um anúncio.</dd></div>
+<div><dt>Visualizações</dt><dd>Quantas vezes os anúncios apareceram na tela de alguém. A mesma pessoa pode contar mais de uma vez.</dd></div>
+<div><dt>Custo por contato</dt><dd>Investimento dividido pelo número de contatos. Quanto menor, melhor.</dd></div>
+<div><dt>CTR</dt><dd>De cada 100 vezes que o anúncio apareceu, quantas viraram clique.</dd></div>
+<div><dt>Período anterior</dt><dd>A mesma quantidade de dias, logo antes do período escolhido.</dd></div></dl></details>
+</div>
+<footer class="cap"><span>Relatório da Agência Ângelo</span><button class="link" id="sair" hidden>Sair</button></footer>
+</main>
+<script>
+// Endereço do App da Web do Apps Script (termina em /exec). Não é segredo: os dados só saem com o código do cliente.
+const API='';
+const CLIENTE='dr-turbay';
+
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],CHAVE='painel-'+CLIENTE;
+const guarda={ler(){try{return localStorage.getItem(CHAVE)}catch{return null}},por(v){try{v?localStorage.setItem(CHAVE,v):localStorage.removeItem(CHAVE)}catch{}}};
+const el=(t,p={},...f)=>{const e=Object.assign(document.createElement(t),p);e.append(...f);return e};
+const fmt=o=>{const f=new Intl.NumberFormat('pt-BR',o);return v=>v==null?'—':f.format(v)};
+const int=fmt({maximumFractionDigits:0}),brl=fmt({style:'currency',currency:'BRL'}),brl0=fmt({style:'currency',currency:'BRL',maximumFractionDigits:0}),pct=fmt({style:'percent',minimumFractionDigits:2,maximumFractionDigits:2}),vr=fmt({style:'percent',maximumFractionDigits:1,signDisplay:'exceptZero'});
+const dm=s=>s.slice(8,10)+'/'+s.slice(5,7),volta=(d,n)=>new Date(Date.parse(d+'T00:00:00Z')-n*864e5).toISOString().slice(0,10);
+const cor=p=>p==='Google Ads'?'var(--c2)':'var(--c1)';
+const KPI=[['contatos','Contatos',int,1],['impressoes','Visualizações',int,1],['custo','Custo por contato',brl,-1],['investimento','Investimento',brl0,0],['cliques','Cliques',int,1],['ctr','CTR (cliques ÷ visualizações)',pct,1]];
+let D=null,dias=30,plat='';
+
+function soma(ls){const s={investimento:0,impressoes:0,cliques:0,contatos:0};for(const l of ls)for(const k in s)s[k]+=l[k];
+  s.custo=s.contatos?s.investimento/s.contatos:null;s.ctr=s.impressoes?s.cliques/s.impressoes:null;return s}
+function grupos(ls,chave){const m=new Map();for(const l of ls){const k=chave(l);m.has(k)?m.get(k).push(l):m.set(k,[l])}
+  return [...m.values()].map(g=>({campanha:g[0].campanha,plataforma:g[0].plataforma,...soma(g)})).sort((a,b)=>b.contatos-a.contatos||b.impressoes-a.impressoes)}
+
+function desenha(){
+  const ini=volta(D.fim,dias-1),antes=volta(D.fim,2*dias-1),ls=D.linhas.filter(l=>!plat||l.plataforma===plat);
+  const at=ls.filter(l=>l.dia>=ini),an=ls.filter(l=>l.dia>=antes&&l.dia<ini),a=soma(at),b=soma(an);
+  const vari=k=>b[k]&&a[k]!=null?a[k]/b[k]-1:null;
+  $$('[data-dias]').forEach(x=>x.setAttribute('aria-pressed',+x.dataset.dias===dias));
+  $$('[data-plat]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.plat===plat));
+  const v=vari('custo');
+  $('#lead').textContent=at.length?`Nos últimos ${dias} dias, os anúncios tiveram ${int(a.impressoes)} visualizações e geraram ${int(a.contatos)} contatos${a.custo!=null?`, a ${brl(a.custo)} cada um`:''}.`+(v==null?'':` O custo por contato ${Math.abs(v)<.01?'ficou estável':v<0?'caiu':'subiu'} em relação ao período anterior.`):`Nenhum anúncio foi exibido nos últimos ${dias} dias.`;
+  $('#kpis').replaceChildren(...KPI.map(([k,r,f,s])=>{const x=vari(k),c=!x||!s?'':x*s>0?'ok':'bad';
+    return el('div',{className:'card'},el('span',{className:'cap',textContent:r}),el('span',{className:'num',textContent:f(a[k])}),el('span',{className:'cap'},...(x==null?['sem comparação']:[el('b',{className:c,textContent:vr(x)}),' vs. período anterior'])))}));
+  const ps=[...new Set(at.map(l=>l.plataforma))].sort(),ds=Array.from({length:dias},(_,i)=>volta(D.fim,dias-1-i));
+  $('#leg').replaceChildren(...(ps.length>1?ps:[]).map(p=>{const i=el('i');i.style.background=cor(p);return el('span',{},i,p)}));$('#leg').hidden=ps.length<2;
+  barras('contatos',int,'Contatos',at,ds,ps);barras('impressoes',int,'Visualizações',at,ds,ps);barras('investimento',brl0,'Investimento',at,ds,ps);
+  tabela('#t-camp','Campanha',grupos(at,l=>l.plataforma+'|'+l.campanha),g=>g.campanha);
+  tabela('#t-plat','Plataforma',grupos(at,l=>l.plataforma),g=>g.plataforma);
+}
+function tabela(s,r,gs,nome){const t=$(s);if(!t)return;
+  const C=[['Contatos','contatos',int],['Visualizações','impressoes',int],['Investimento','investimento',brl],['Custo por contato','custo',brl],['Cliques','cliques',int],['CTR','ctr',pct]];
+  t.replaceChildren(el('thead',{},el('tr',{},...[r,...C.map(c=>c[0])].map(x=>el('th',{scope:'col',textContent:x})))),
+    el('tbody',{},...(gs.length?gs.map(g=>el('tr',{},el('td',{textContent:nome(g)}),...C.map(c=>el('td',{textContent:c[2](g[c[1]])})))):[el('tr',{},el('td',{colSpan:7,textContent:'Sem dados neste período.'}))])))}
+function escala(m,inteiro){if(!m)return{topo:1,passo:1};const b=10**Math.floor(Math.log10(m/4));let p=[1,2,2.5,5,10].map(x=>x*b).find(x=>x*4>=m)||10*b;if(inteiro)p=Math.max(1,Math.ceil(p));return{topo:Math.ceil(m/p)*p,passo:p}}
+function barras(k,f,rot,ls,ds,ps){
+  const box=$('#g-'+k),NS='http://www.w3.org/2000/svg',W=Math.max(box.clientWidth,200),H=220,mt=10,mb=26,mr=14;
+  const sv=(t,o,p)=>{const e=document.createElementNS(NS,t);for(const a in o)e.setAttribute(a,o[a]);p.append(e);return e};
+  const m=new Map();for(const l of ls){const q=l.dia+l.plataforma;m.set(q,(m.get(q)||0)+l[k])}
+  const val=(d,p)=>m.get(d+p)||0,tot=d=>ps.reduce((s,p)=>s+val(d,p),0),{topo,passo}=escala(Math.max(...ds.map(tot)),k!=='investimento');
+  const svg=document.createElementNS(NS,'svg');svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.setAttribute('height',H);svg.setAttribute('role','img');
+  svg.setAttribute('aria-label',`${rot} por dia, de ${dm(ds[0])} a ${dm(ds.at(-1))}, total ${f(ds.reduce((s,d)=>s+tot(d),0))}`);box.replaceChildren(svg);
+  const ticks=[];for(let t=0;t<=topo+passo/1e3;t+=passo)ticks.push(sv('text',{'text-anchor':'end'},svg)),ticks.at(-1).textContent=f(t);
+  const ml=Math.max(...ticks.map(t=>t.getComputedTextLength()))+8,y=v=>H-mb-(H-mb-mt)*v/topo,pw=(W-ml-mr)/ds.length;
+  ticks.forEach((t,i)=>{const yy=y(i*passo);t.setAttribute('x',ml-6);t.setAttribute('y',yy+4);sv('line',{x1:ml,x2:W-mr,y1:yy,y2:yy,style:'stroke:var(--grid)'},svg)});
+  const salto=Math.max(1,Math.ceil(ds.length/Math.max(2,Math.floor((W-ml-mr)/58))));
+  const gs=ds.map((d,i)=>{let b=0;const g=sv('g',{},svg);for(const p of ps){const v=val(d,p);sv('rect',{x:ml+i*pw+pw*.12,width:pw*.76,y:y(b+v),height:Math.max(0,y(b)-y(b+v)),style:'fill:'+cor(p)},g);b+=v}
+    if((ds.length-1-i)%salto===0)sv('text',{x:ml+(i+.5)*pw,y:H-6,'text-anchor':'middle'},svg).textContent=dm(d);return g});
+  const tip=el('div',{className:'tip',hidden:true});box.append(tip);
+  svg.onpointermove=svg.onpointerdown=ev=>{const r=svg.getBoundingClientRect(),i=Math.max(0,Math.min(ds.length-1,Math.floor(((ev.clientX-r.left)*W/r.width-ml)/pw))),d=ds[i];
+    tip.replaceChildren(...[dm(d)+': '+f(tot(d)),...(ps.length>1?ps.map(p=>p+': '+f(val(d,p))):[])].map(t=>el('div',{textContent:t})));tip.hidden=false;
+    tip.style.left=Math.max(0,Math.min(W-tip.offsetWidth,ml+(i+.5)*pw-tip.offsetWidth/2))+'px';gs.forEach((g,j)=>g.style.opacity=i===j?1:.4)};
+  svg.onpointerleave=()=>{tip.hidden=true;gs.forEach(g=>g.style.opacity=1)}}
+
+function estado(t){$('#estado').textContent=t;$('#estado').hidden=!t}
+function pedeCodigo(t){estado(t);$('#entrada').hidden=false;$('#painel').hidden=true;$('#sair').hidden=true}
+async function abre(codigo){
+  if(!API){estado('Este painel ainda está sendo configurado. Volte em breve.');return}
+  if(!codigo){pedeCodigo('Digite o código enviado pela Agência Ângelo.');return}
+  $('#entrada').hidden=true;estado('Carregando os dados…');
+  let r;
+  try{const h=await fetch(API,{method:'POST',body:JSON.stringify({cliente:CLIENTE,codigo})});r=await h.json()}
+  catch{estado('Não foi possível carregar os dados agora. Confira a internet e recarregue a página.');return}
+  if(r.erro){guarda.por(null);pedeCodigo('Código não reconhecido. Confira e tente de novo.');return}
+  guarda.por(codigo);$('#sair').hidden=false;
+  const on=r.plataformas.filter(p=>p.ate),off=r.plataformas.filter(p=>!p.ate);
+  if(!on.length){estado('Os dados das campanhas ainda não chegaram. Volte em breve.');return}
+  // O período termina no último dia que todas as plataformas conectadas já têm.
+  const fim=on.map(p=>p.ate).sort()[0],num=['investimento','impressoes','cliques','contatos'];
+  D={fim,linhas:r.linhas.map(l=>{const o=Object.fromEntries(r.colunas.map((c,i)=>[c,l[i]]));num.forEach(k=>o[k]=Number(o[k])||0);return o}).filter(l=>l.dia<=fim)};
+  $('#ate').textContent=` · dados até ${dm(fim)}/${fim.slice(0,4)}`;
+  const av=[];if(off.length)av.push(`${off.map(p=>p.nome).join(' e ')} ainda não está conectado; os números abaixo não incluem essa plataforma.`);
+  if(Date.now()-Date.parse(fim+'T00:00:00Z')>4*864e5)av.push('A atualização automática está atrasada.');
+  $('#aviso').textContent=av.join(' ');$('#aviso').hidden=!av.length;
+  estado('');$('#painel').hidden=false;desenha()}
+$$('[data-dias]').forEach(b=>b.onclick=()=>{dias=+b.dataset.dias;desenha()});
+$$('[data-plat]').forEach(b=>b.onclick=()=>{plat=b.dataset.plat;desenha()});
+$('#entrada').onsubmit=e=>{e.preventDefault();abre($('#codigo').value.trim())};
+$('#sair').onclick=()=>{guarda.por(null);D=null;pedeCodigo('Digite o código enviado pela Agência Ângelo.')};
+let larg=innerWidth;addEventListener('resize',()=>{if(D&&innerWidth!==larg&&!$('#painel').hidden){larg=innerWidth;desenha()}});
+const doLink=new URLSearchParams(location.hash.slice(1)).get('c');
+if(doLink)history.replaceState(null,'',location.pathname);
+abre(doLink||guarda.ler());
+</script>
+</body>
+</html>
